@@ -25,22 +25,20 @@ import com.example.edufinance.ui.utils.isValidEmail
 import com.example.edufinance.ui.utils.isValidPassword
 import androidx.compose.material3.TextFieldDefaults
 
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     onRegisterSuccess: () -> Unit,    // Acción al registrarse correctamente
-    onNavigateToLogin: () -> Unit,    // Acción para ir a la pantalla de inicio de sesión
-    onBackClick: () -> Unit           // Acción para volver a la pantalla anterior
+    onNavigateToLogin: () -> Unit,    // Acción que lleva a la pantalla de inicio de sesión
+    onBackClick: () -> Unit           // Acción que regresa a la pantalla anterior
 ) {
-    // Variables reactivas que almacenan el texto ingresado por el usuario
-    var name by remember { mutableStateOf("") }          // Nombre completo
+    // Variables que almacenan los valores de los campos de texto del formulario
+    var name by remember { mutableStateOf("") }          // Nombre completo del usuario
     var email by remember { mutableStateOf("") }         // Correo electrónico
     var password by remember { mutableStateOf("") }      // Contraseña
-    var passwordVisible by remember { mutableStateOf(false) } // Controla si la contraseña se muestra o se oculta
+    var passwordVisible by remember { mutableStateOf(false) } // Controla si se muestra la contraseña o no
 
-    // Variables para mostrar mensajes de error si los datos son inválidos
+    // Variables que guardan los mensajes de error cuando el correo o contraseña no son válidos
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
@@ -48,24 +46,27 @@ fun RegisterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // Fondo con un degradado vertical en tonos dorado y verde
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFFFE082),// dorado claro
-                        Color(0xFFFFF8E1), // blanco-dorado muy suave
-                        Color(0xFFF9F9F9),
-                        Color(0xFFB2DFDB),  // verde muy suave
-                        Color(0xFF007F5F),
+                        Color(0xFFFFE082), // Dorado claro
+                        Color(0xFFFFF8E1), // Blanco-dorado suave
+                        Color(0xFFF9F9F9), // Blanco neutro
+                        Color(0xFFB2DFDB), // Verde pálido
+                        Color(0xFF007F5F), // Verde principal
                     )
                 )
             )
             .padding(24.dp)
     ) {
+        // Disposición en columna centrada vertical y horizontalmente
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Muestra el logo de la app en la parte superior
             Image(
                 painter = painterResource(id = R.drawable.logo_app),
                 contentDescription = "Logo EduFinance",
@@ -73,6 +74,7 @@ fun RegisterScreen(
             )
 
             Spacer(Modifier.height(12.dp))
+            // Título de la pantalla
             Text(
                 "Crear cuenta",
                 fontSize = 26.sp,
@@ -81,14 +83,15 @@ fun RegisterScreen(
             )
             Spacer(Modifier.height(24.dp))
 
-            // === Campo Nombre ===
+            // === Campo para el nombre completo ===
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it }, // Actualiza el valor cada vez que el usuario escribe
                 label = { Text("Nombre completo", color = Color(0xFF007F5F)) },
                 textStyle = LocalTextStyle.current.copy(color = Color(0xFF007F5F)),
-                singleLine = true,
+                singleLine = true, // Evita que el campo crezca verticalmente
                 modifier = Modifier.fillMaxWidth(),
+                // Personalización de colores del campo
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
@@ -103,14 +106,14 @@ fun RegisterScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            // === Campo Email ===
+            // === Campo para el correo electrónico ===
             OutlinedTextField(
                 value = email,
-                onValueChange = { email = it; emailError = null },
+                onValueChange = { email = it; emailError = null }, // Limpia error al escribir
                 label = { Text("Correo electrónico", color = Color(0xFF007F5F)) },
-                isError = emailError != null,
+                isError = emailError != null, // Marca el campo en rojo si hay error
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), // Configura teclado tipo email
                 textStyle = LocalTextStyle.current.copy(color = Color(0xFF007F5F)),
                 modifier = Modifier.fillMaxWidth(),
                 colors = TextFieldDefaults.colors(
@@ -124,19 +127,22 @@ fun RegisterScreen(
                     unfocusedLabelColor = Color(0xFF007F5F)
                 )
             )
+            // Mensaje de error si el correo no es válido
             if (emailError != null)
                 Text(emailError!!, color = Color.Red, fontSize = 12.sp)
 
             Spacer(Modifier.height(12.dp))
 
-            // === Campo Contraseña ===
+            // === Campo para la contraseña ===
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it; passwordError = null },
+                onValueChange = { password = it; passwordError = null }, // Limpia error al escribir
                 label = { Text("Contraseña", color = Color(0xFF007F5F)) },
-                isError = passwordError != null,
+                isError = passwordError != null, // Indica error si el campo no cumple los criterios
                 singleLine = true,
+                // Determina si se muestra la contraseña o se oculta con puntos
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                // Ícono que permite alternar entre mostrar y ocultar contraseña
                 trailingIcon = {
                     val icon = if (passwordVisible) Icons.Filled.Visibility else Icons.Filled.VisibilityOff
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -153,20 +159,24 @@ fun RegisterScreen(
                     cursorColor = Color(0xFF007F5F)
                 )
             )
+            // Mensaje de error si la contraseña no es válida
             if (passwordError != null)
                 Text(passwordError!!, color = Color.Red, fontSize = 12.sp)
 
             Spacer(Modifier.height(24.dp))
 
-            // === Botón Dorado ===
+            // === Botón principal "Registrarse" con efecto dorado ===
             Button(
                 onClick = {
+                    // Validaciones de correo y contraseña
                     val validEmail = isValidEmail(email)
                     val validPassword = isValidPassword(password)
 
+                    // Si no son válidos, muestra los mensajes de error
                     if (!validEmail) emailError = "Correo inválido"
                     if (!validPassword) passwordError = "Mínimo 8 caracteres, mayúsculas, minúsculas y símbolo"
 
+                    // Si ambos son válidos, ejecuta la acción de éxito
                     if (validEmail && validPassword) {
                         onRegisterSuccess()
                     }
@@ -174,16 +184,17 @@ fun RegisterScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp)
-                    .shadow(8.dp, shape = RoundedCornerShape(16.dp)),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                    .shadow(8.dp, shape = RoundedCornerShape(16.dp)), // Sombra para resaltar el botón
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent), // Fondo transparente (lo pinta el gradiente)
                 contentPadding = PaddingValues()
             ) {
+                // Capa interior con degradado dorado y texto centrado
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(
                             Brush.horizontalGradient(
-                                colors = listOf(Color(0xFFD4AF37), Color(0xFFFFE47A))
+                                colors = listOf(Color(0xFFD4AF37), Color(0xFFFFE47A)) // Degradado de dorado a amarillo
                             ),
                             shape = RoundedCornerShape(16.dp)
                         ),
@@ -199,16 +210,19 @@ fun RegisterScreen(
             }
 
             Spacer(Modifier.height(16.dp))
+            // Botón de texto para ir al inicio de sesión
             TextButton(onClick = onNavigateToLogin) {
                 Text("¿Ya tienes cuenta? Inicia sesión", color = Color(0xFF007F5F))
             }
             Spacer(Modifier.height(8.dp))
+            // Botón de texto para regresar atrás
             TextButton(onClick = onBackClick) {
                 Text("Volver", color = Color(0xFF007F5F))
             }
         }
     }
 }
+
 
 
 

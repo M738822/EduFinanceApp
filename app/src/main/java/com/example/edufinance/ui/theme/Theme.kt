@@ -37,26 +37,32 @@ private val DarkColors = darkColorScheme(
     error = AccentRed
 )
 
+// Configura el tema visual global de la aplicación EduFinance.
+// Define si se usa modo oscuro, colores dinámicos (Android 12+) y tipografía.
 @Composable
 fun EduFinanceTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    darkTheme: Boolean = isSystemInDarkTheme(), // Detecta automáticamente si el sistema está en modo oscuro
+    dynamicColor: Boolean = true,               // Permite usar esquemas dinámicos si el dispositivo lo soporta
+    content: @Composable () -> Unit             // Contenido composable al que se aplicará el tema
 ) {
+    // Selección del esquema de color a aplicar
     val colorScheme = when {
+        // Si se habilitan los colores dinámicos y el sistema es Android 12 o superior
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
+            if (darkTheme) dynamicDarkColorScheme(context)  // Esquema dinámico oscuro
+            else dynamicLightColorScheme(context)           // Esquema dinámico claro
         }
+        // Si el usuario tiene activado el modo oscuro
         darkTheme -> DarkColors
+        // En cualquier otro caso, se aplica el modo claro
         else -> LightColors
     }
 
+    // Aplica el tema global de Material 3 con los colores y la tipografía definidos
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+        colorScheme = colorScheme,  // Esquema de colores seleccionado
+        typography = Typography,    // Tipografía personalizada definida en Typography.kt
+        content = content           // Contenido visual donde se aplicará el tema
     )
 }
-

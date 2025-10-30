@@ -29,17 +29,29 @@ import java.util.*
 @Composable
 fun RemindersScreen(viewModel: RemindersViewModel) {
 
+    // Estado para el nuevo recordatorio que el usuario escribe
     var nuevo by remember { mutableStateOf("") }
+
+    // Controla si se muestra el cuadro de diálogo de edición
     var showEdit by remember { mutableStateOf(false) }
+
+    // Guarda temporalmente el recordatorio que se está editando
     var editing: ReminderUi? by remember { mutableStateOf(null) }
+
+    // Lista de recordatorios observada desde el ViewModel
     val lista = viewModel.reminders
+
+    // Mensaje del sistema (por ejemplo, confirmaciones o alertas)
     val mensaje = viewModel.mensaje
 
+    // Formato de fecha para mostrar la hora de creación del recordatorio
     val sdf = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
 
+    // Estructura principal de la pantalla
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // Fondo con degradado vertical blanco a gris claro
             .background(
                 Brush.verticalGradient(
                     colors = listOf(Color.White, Color(0xFFF9F9F9))
@@ -48,7 +60,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 🟢 Título centrado
+        // Encabezado principal de la pantalla
         Text(
             "Recordatorios",
             fontSize = 26.sp,
@@ -59,13 +71,14 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Contenedor con scroll para mostrar todos los recordatorios
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             contentPadding = PaddingValues(bottom = 120.dp)
         ) {
-            // 🟢 Input y botón agregar
+            // Sección de entrada para crear un nuevo recordatorio
             item {
                 Row(
                     modifier = Modifier
@@ -73,6 +86,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                         .padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Campo de texto donde el usuario escribe su recordatorio
                     OutlinedTextField(
                         value = nuevo,
                         onValueChange = { nuevo = it },
@@ -91,12 +105,13 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                         )
                     )
 
-                    // ✨ Botón dorado brillante
+                    // Botón con degradado dorado para agregar recordatorio
                     Button(
                         onClick = {
+                            // Solo agrega si el texto no está vacío
                             if (nuevo.isNotBlank()) {
                                 viewModel.addReminder(nuevo)
-                                nuevo = ""
+                                nuevo = "" // Limpia el campo tras agregar
                             }
                         },
                         modifier = Modifier
@@ -121,13 +136,14 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                 }
             }
 
-            // 🟢 Lista de recordatorios
+            // Si no hay recordatorios, muestra un texto informativo
             if (lista.isEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(24.dp))
                     Text("Aún no hay recordatorios", color = Color.Gray)
                 }
             } else {
+                // Muestra cada recordatorio en la lista
                 items(lista, key = { it.id }) { r ->
                     ReminderRow(
                         reminder = r,
@@ -142,7 +158,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                 item { Spacer(modifier = Modifier.height(12.dp)) }
             }
 
-            // 🟢 Mensaje del sistema
+            // Muestra un mensaje general del ViewModel (por ejemplo, "Recordatorio agregado")
             if (mensaje.isNotEmpty()) {
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -154,7 +170,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                 }
             }
 
-            // 🟢 Tarjeta con conteo
+            // Tarjeta que muestra el total de recordatorios actuales
             item {
                 Spacer(modifier = Modifier.height(20.dp))
                 Card(
@@ -190,7 +206,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // 🟢 Imagen decorativa al final
+                // Imagen decorativa para reforzar el tema visual
                 Image(
                     painter = painterResource(id = R.drawable.calendar_rafiki),
                     contentDescription = "Recordatorios imagen",
@@ -205,8 +221,9 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
         }
     }
 
-    // 🟢 Diálogo de edición
+    // Cuadro de diálogo que permite editar un recordatorio existente
     if (showEdit) {
+        // Estado temporal con el texto que se edita
         var editText by remember(editing) { mutableStateOf(editing?.text.orEmpty()) }
 
         AlertDialog(
@@ -230,6 +247,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                 )
             },
             confirmButton = {
+                // Al confirmar, actualiza el recordatorio en el ViewModel
                 TextButton(onClick = {
                     editing?.let { viewModel.updateReminder(it.id, editText) }
                     showEdit = false
@@ -242,6 +260,7 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
     }
 }
 
+// Composable para mostrar cada recordatorio individual en una tarjeta
 @Composable
 private fun ReminderRow(
     reminder: ReminderUi,
@@ -263,6 +282,7 @@ private fun ReminderRow(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Columna con el texto y la fecha del recordatorio
             Column(Modifier.weight(1f)) {
                 Text(
                     text = reminder.text,
@@ -278,6 +298,8 @@ private fun ReminderRow(
                     color = Color(0xFF5E5E5E)
                 )
             }
+
+            // Botones para editar o eliminar el recordatorio
             Row {
                 TextButton(onClick = onEdit) { Text("Editar", color = Color(0xFF007F5F)) }
                 TextButton(onClick = onDelete) { Text("Eliminar", color = Color(0xFFB00020)) }
@@ -285,3 +307,4 @@ private fun ReminderRow(
         }
     }
 }
+

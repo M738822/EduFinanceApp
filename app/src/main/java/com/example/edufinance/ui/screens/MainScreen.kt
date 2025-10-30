@@ -1,6 +1,5 @@
 package com.example.edufinance.ui.screens
 
-import android.graphics.drawable.PaintDrawable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,10 +24,8 @@ import com.example.edufinance.ui.viewmodel.RemindersViewModel
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.edufinance.ui.utils.NetworkMonitor
-import kotlinx.coroutines.launch
 import com.example.edufinance.R
 import androidx.compose.ui.res.painterResource
-
 
 @Composable
 fun MainScreen(
@@ -36,35 +33,45 @@ fun MainScreen(
     viewModel: DashboardViewModel,
     showReminderOnStart: Boolean = false
 ) {
-    // ViewModel para la sección de recordatorios
+    // ViewModel específico para la pantalla de recordatorios
     val remindersVM: RemindersViewModel = viewModel()
 
-    // Estado para saber qué pantalla está seleccionada
+    // Estado que guarda la sección actual seleccionada en la barra inferior
     var selectedItem by rememberSaveable { mutableStateOf("dashboard") }
 
-    // Controla si se muestra el pop-up del recordatorio
-
-    // Obtiene el último recordatorio disponible (si existe)
+    // Obtiene el primer recordatorio disponible (si hay alguno)
     val lastReminder = remindersVM.reminders.firstOrNull()
 
+    // Definición de colores principales de la interfaz
     val GreenPrimaryDark = Color(0xFF53B38A)
     val AccentYellow = Color(0xFFFFD166)
     val White = Color.White
 
+    // Contexto de la app (necesario para acceder a recursos o mostrar mensajes)
     val context = LocalContext.current
+
+    // Estado para controlar los mensajes tipo snackbar (avisos breves en pantalla)
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Controla si se muestra el diálogo del recordatorio al iniciar
     var showGate by rememberSaveable { mutableStateOf(showReminderOnStart) }
+
+    // Controla si se muestra el diálogo de advertencia de red
     var showNoInternet by rememberSaveable { mutableStateOf(false) }
+
+    // Variables para almacenar el título y texto del diálogo actual
     var dialogMessage by remember { mutableStateOf("") }
     var dialogTitle by remember { mutableStateOf("") }
 
+    // Instancia del monitor de red para detectar cambios en la conexión a Internet
     val networkMonitor = remember { NetworkMonitor(context) }
+
+    // Estado que se actualiza automáticamente según la conectividad
     val isConnected by networkMonitor.isConnected.collectAsStateWithLifecycle()
 
-
-
-// Cuando se pierda conexión
+    // Efecto lanzado cada vez que cambia el estado de la conexión
     LaunchedEffect(isConnected) {
+        // Si no hay conexión, configuramos el mensaje del diálogo de advertencia
         if (!isConnected) {
             dialogTitle = "Sin conexión a Internet"
             dialogMessage = "Parece que no tienes conexión. Algunas funciones pueden no estar disponibles."
@@ -72,13 +79,14 @@ fun MainScreen(
         }
     }
 
-// Mostramos el diálogo según el estado
+    // Si hay que mostrar un diálogo (por recordatorio o por red), se despliega aquí
     if (showNoInternet || showGate) {
         AlertDialog(
-            onDismissRequest = { /* vacío para evitar cierre automático */ },
+            // Se evita el cierre automático al presionar fuera del cuadro
+            onDismissRequest = { /* Evita el cierre con clic externo */ },
             title = {
-                Column (horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Imagen decorativa del aviso
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Muestra una imagen diferente si el aviso es por falta de conexión
                     if (showNoInternet) {
                         Image(
                             painter = painterResource(id = R.drawable.no_internet),
@@ -89,29 +97,32 @@ fun MainScreen(
                                 .align(Alignment.CenterHorizontally)
                         )
                     }
+                    // Título del cuadro de diálogo (varía según el tipo de aviso)
                     Text(
-                        text = if (showGate) "Recordatorio" else dialogTitle,
-                        color = Color(0xFF007F5F),
+                        text = if (showGate) "Aviso" else dialogTitle,
+                        color = Color(0xFFFF0000),
                         fontSize = 20.sp
                     )
                 }
             },
             text = {
+                // Texto del diálogo: recordatorio o mensaje de red
                 Text(
                     text = if (showGate)
-                        (lastReminder?.text ?: "No tienes recordatorios pendientes.")
+                        (lastReminder?.text ?: "No tienes recordatorios de pagos pendientes.")
                     else dialogMessage,
-                    color = Color(0xFF004D3D)
+                    color = Color(0xFF121212)
                 )
             },
             confirmButton = {},
+            // Botón para cerrar el diálogo manualmente
             dismissButton = {
                 TextButton(
                     onClick = {
                         showGate = false
                         showNoInternet = false
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF121212))
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF0000FF))
                 ) {
                     Text("✕ Cerrar")
                 }
@@ -121,8 +132,7 @@ fun MainScreen(
         )
     }
 
-
-    // Elementos de la barra inferior con su ícono y etiqueta
+    // Definición de las pantallas disponibles en la barra inferior
     val items = listOf(
         "dashboard" to Icons.Default.MonetizationOn,
         "budget" to Icons.Default.AccountBalanceWallet,
@@ -130,77 +140,82 @@ fun MainScreen(
         "reminders" to Icons.Default.Notifications,
         "settings" to Icons.Default.Settings
     )
-    // Estructura principal con barra inferior
+
+    // Estructura principal de la pantalla, con barra inferior y snackbar configurado
     Scaffold(
-            modifier = Modifier.background(White),
+        modifier = Modifier.background(White),
 
-            // 🔹 Aquí agregamos el snackbar host para mostrar el aviso de red
-            snackbarHost = {
-                SnackbarHost(snackbarHostState) { data ->
-                    Snackbar(
-                        containerColor = Color(0xFFB00020), // fondo rojo o color de error
-                        contentColor = Color.White
-                    ) {
-                        Row (
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.no_internet),
-                                contentDescription = "Sin conexión",
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Text(text = data.visuals.message)
-                        }
-                    }
-                }
-            },
-
-            bottomBar = {
-                NavigationBar(
-                    containerColor = GreenPrimaryDark,
-                    tonalElevation = 6.dp
+        // Host que muestra los mensajes tipo snackbar cuando se necesiten
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                Snackbar(
+                    containerColor = Color(0xFFB00020), // Fondo rojo indicando error
+                    contentColor = Color.White
                 ) {
-                    items.forEach { (route, icon) ->
-                        val isSelected = selectedItem == route
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { selectedItem = route },
-                            icon = {
-                                Icon(
-                                    icon,
-                                    contentDescription = route,
-                                    tint = if (isSelected) AccentYellow else White
-                                )
-                            },
-                            label = {
-                                Text(
-                                    when (route) {
-                                        "dashboard" -> "Ingresos"
-                                        "budget" -> "Gastos"
-                                        "savings" -> "Ahorros"
-                                        "reminders" -> "Recordatorios"
-                                        "settings" -> "Configuración"
-                                        else -> route
-                                    },
-                                    fontSize = 9.sp,
-                                    color = if (isSelected) AccentYellow else White
-                                )
-                            },
-                            alwaysShowLabel = true,
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = AccentYellow,
-                                unselectedIconColor = White,
-                                selectedTextColor = AccentYellow,
-                                unselectedTextColor = White,
-                                indicatorColor = Color.Transparent
-                            )
+                    // Contenido visual del snackbar: ícono + texto
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.no_internet),
+                            contentDescription = "Sin conexión",
+                            modifier = Modifier.size(24.dp)
                         )
+                        Text(text = data.visuals.message)
                     }
                 }
             }
-        ) {
-        padding ->
+        },
+
+        // Barra de navegación inferior con los íconos y nombres de las secciones
+        bottomBar = {
+            NavigationBar(
+                containerColor = GreenPrimaryDark,
+                tonalElevation = 3.dp
+            ) {
+                items.forEach { (route, icon) ->
+                    // Verifica si el ítem actual está seleccionado
+                    val isSelected = selectedItem == route
+                    NavigationBarItem(
+                        selected = isSelected,
+                        onClick = { selectedItem = route }, // Cambia de sección
+                        icon = {
+                            Icon(
+                                icon,
+                                contentDescription = route,
+                                tint = if (isSelected) AccentYellow else White
+                            )
+                        },
+                        // Etiqueta textual que se muestra debajo del ícono
+                        label = {
+                            Text(
+                                when (route) {
+                                    "dashboard" -> "Ingresos"
+                                    "budget" -> "Gastos"
+                                    "savings" -> "Ahorros"
+                                    "reminders" -> "Recordatorios"
+                                    "settings" -> "Configuración"
+                                    else -> route
+                                },
+                                fontSize = 9.sp,
+                                color = if (isSelected) AccentYellow else White
+                            )
+                        },
+                        alwaysShowLabel = true,
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = AccentYellow,
+                            unselectedIconColor = White,
+                            selectedTextColor = AccentYellow,
+                            unselectedTextColor = White,
+                            indicatorColor = Color.Transparent
+                        )
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        // Según la opción seleccionada, se muestra la pantalla correspondiente
         when (selectedItem) {
             "dashboard" -> DashboardScreen(viewModel)
             "budget" -> BudgetScreen(viewModel)
@@ -208,29 +223,8 @@ fun MainScreen(
             "reminders" -> RemindersScreen(viewModel = remindersVM)
         }
     }
+}
 
-            if (showGate) {
-                AlertDialog(
-                    onDismissRequest = { showGate = false },
-                    title = { Text("Recordatorio", color = GreenPrimaryDark, fontSize = 18.sp) },
-                    text = {
-                        Text(
-                            lastReminder?.text ?: "No tienes recordatorios pendientes.",
-                            color = GreenPrimaryDark
-                        )
-                    },
-                    confirmButton = {},
-                    dismissButton = {
-                        TextButton(
-                            onClick = { showGate = false },
-                            colors = ButtonDefaults.textButtonColors(contentColor = AccentYellow)
-                        ) {
-                            Text("✕ Cerrar")
-                        }
-                    }
-                )
-            }
-        }
 
 
 

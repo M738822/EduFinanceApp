@@ -12,28 +12,30 @@ import com.example.edufinance.ui.screens.*
 import com.example.edufinance.ui.viewmodel.DashboardViewModel
 import com.example.edufinance.ui.viewmodel.RemindersViewModel
 
-// Clase sellada que define las rutas (pantallas) disponibles dentro de la aplicación
+// Clase sellada que define las rutas de navegación de la aplicación.
+// Cada objeto representa una pantalla única y su identificador de ruta.
 sealed class Screen(val route: String) {
-    object Welcome : Screen("welcome")      // Pantalla de bienvenida
-    object Login : Screen("login")          // Pantalla de inicio de sesión
-    object Register : Screen("register")    // Pantalla de registro de usuario
-    object Dashboard : Screen("dashboard")  // Pantalla principal (panel de control)
-    object Budget : Screen("budget")        // Pantalla de presupuesto
-    object Reminders : Screen("reminders")  // Pantalla de recordatorios
+    object Welcome : Screen("welcome")
+    object Login : Screen("login")
+    object Register : Screen("register")
+    object Dashboard : Screen("dashboard")
+    object Budget : Screen("budget")
+    object Reminders : Screen("reminders")
 }
 
 @Composable
 fun AppNavGraph(
-    navController: NavHostController, // Controlador de navegación entre pantallas
-    modifier: Modifier = Modifier     // Permite aplicar modificaciones de diseño
+    navController: NavHostController, // Controlador que gestiona la navegación entre pantallas
+    modifier: Modifier = Modifier     // Permite aplicar modificaciones de diseño al contenedor
 ) {
-    // Componente que define el gráfico de navegación de la app
+    // Define el grafo de navegación principal de la app. Aquí se registran todas las pantallas
+    // y se establece la pantalla inicial que se mostrará al abrir la aplicación.
     NavHost(
         navController = navController,
         startDestination = Screen.Welcome.route,
         modifier = modifier
     ) {
-        // Pantalla de bienvenida
+        // Pantalla de bienvenida. Ofrece las opciones de iniciar sesión o registrarse.
         composable(Screen.Welcome.route) {
             WelcomeScreen(
                 onLoginClick = { navController.navigate(Screen.Login.route) },
@@ -41,38 +43,51 @@ fun AppNavGraph(
             )
         }
 
-        // Pantalla de inicio de sesión
+        // Pantalla de inicio de sesión. Permite acceder al Dashboard o volver atrás.
         composable(Screen.Login.route) {
             LoginScreen(
                 onLoginSuccess = {
-                    // Al iniciar sesión, se navega al Dashboard con el parámetro showReminder=true
+                    // Si el usuario inicia sesión correctamente, se navega al Dashboard
+                    // y se pasa un argumento opcional para mostrar un recordatorio.
                     navController.navigate(Screen.Dashboard.route + "?showReminder=true") {
+                        // Elimina la pantalla de login del historial para evitar volver atrás.
                         popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
-                onNavigateToRegister = { navController.navigate(Screen.Register.route) },
-                onBackClick = { navController.popBackStack() }
+                onNavigateToRegister = {
+                    // Permite ir a la pantalla de registro si el usuario no tiene cuenta.
+                    navController.navigate(Screen.Register.route)
+                },
+                onBackClick = {
+                    // Regresa a la pantalla anterior en la pila de navegación.
+                    navController.popBackStack()
+                }
             )
         }
 
-        // Pantalla de registro de usuario
+        // Pantalla de registro de usuario. Permite crear una cuenta y volver al login.
         composable(Screen.Register.route) {
             RegisterScreen(
                 onRegisterSuccess = {
+                    // Una vez registrado el usuario, vuelve a la pantalla de login.
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                     }
                 },
                 onNavigateToLogin = {
+                    // Si ya tiene cuenta, puede regresar manualmente al login.
                     navController.navigate(Screen.Login.route) {
                         popUpTo(Screen.Register.route) { inclusive = true }
                     }
                 },
-                onBackClick = { navController.popBackStack() }
+                onBackClick = {
+                    // Opción para volver atrás sin completar el registro.
+                    navController.popBackStack()
+                }
             )
         }
 
-        // Pantalla principal (Dashboard) con argumento opcional showReminder
+        // Pantalla principal (Dashboard). Muestra la vista general del usuario.
         composable(
             route = Screen.Dashboard.route + "?showReminder={showReminder}",
             arguments = listOf(
@@ -82,28 +97,35 @@ fun AppNavGraph(
                 }
             )
         ) { backStackEntry ->
+            // Recupera el valor del argumento para mostrar o no un recordatorio.
             val showReminder = backStackEntry.arguments?.getBoolean("showReminder") == true
+
+            // Obtiene el ViewModel asociado al Dashboard para mantener el estado.
             val dashboardViewModel: DashboardViewModel = viewModel()
+
+            // Muestra la pantalla principal con la opción de mostrar un pop-up inicial.
             MainScreen(
                 navController = navController,
                 viewModel = dashboardViewModel,
-                showReminderOnStart = showReminder // Activa el pop-up al iniciar sesión
+                showReminderOnStart = showReminder
             )
         }
 
-        // Pantalla de presupuesto semanal
+        // Pantalla de presupuesto. Permite visualizar el control de gastos semanales.
         composable(Screen.Budget.route) {
             val dashboardViewModel: DashboardViewModel = viewModel()
             BudgetScreen(viewModel = dashboardViewModel)
         }
 
-        // Pantalla de recordatorios
+        // Pantalla de recordatorios financieros. Gestiona notificaciones o alertas del usuario.
         composable(Screen.Reminders.route) {
             val remindersViewModel: RemindersViewModel = viewModel()
             RemindersScreen(viewModel = remindersViewModel)
         }
     }
 }
+
+
 
 
 

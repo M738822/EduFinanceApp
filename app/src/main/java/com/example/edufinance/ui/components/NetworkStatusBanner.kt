@@ -19,34 +19,40 @@ import com.example.edufinance.R
 
 @Composable
 fun NetworkStatusBanner(isConnected: Boolean) {
+    // Controla la visibilidad del banner de estado de red con una animación
     AnimatedVisibility(
-        visible = !isConnected,
-        enter = fadeIn(),
-        exit = fadeOut()
+        visible = !isConnected, // El banner solo aparece cuando NO hay conexión
+        enter = fadeIn(),       // Efecto de entrada: aparece suavemente
+        exit = fadeOut()        // Efecto de salida: desaparece suavemente
     ) {
+        // Contenedor principal del banner
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFFB00020))
-                .padding(12.dp),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()                  // Ocupa todo el ancho de la pantalla
+                .background(Color(0xFFB00020))   // Fondo rojo (color típico de error o alerta)
+                .padding(12.dp),                 // Margen interno para espaciar el contenido
+            contentAlignment = Alignment.Center  // Centra el contenido dentro del banner
         ) {
+            // Fila para organizar el icono y el texto horizontalmente
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                verticalAlignment = Alignment.CenterVertically, // Alinea verticalmente al centro
+                horizontalArrangement = Arrangement.spacedBy(8.dp) // Espacio entre los elementos
             ) {
+                // Icono que representa la falta de conexión a Internet
                 Image(
                     painter = painterResource(id = R.drawable.no_internet),
-                    contentDescription = "Sin conexión",
-                    modifier = Modifier.size(24.dp)
+                    contentDescription = "Sin conexión", // Texto alternativo para accesibilidad
+                    modifier = Modifier.size(24.dp)      // Tamaño del icono
                 )
+                // Texto informativo que notifica la falta de conexión
                 Text(
                     text = "Sin conexión a Internet",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
+                    color = Color.White,              // Texto blanco para resaltar sobre fondo rojo
+                    fontWeight = FontWeight.Bold,     // Negrita para enfatizar el mensaje
+                    fontSize = 16.sp                  // Tamaño de fuente mediano
                 )
             }
         }
     }
 }
+
