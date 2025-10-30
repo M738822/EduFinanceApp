@@ -1,9 +1,9 @@
 package com.example.edufinance.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,10 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.edufinance.R
 import com.example.edufinance.ui.viewmodel.RemindersViewModel
 import com.example.edufinance.ui.viewmodel.ReminderUi
 import java.text.SimpleDateFormat
@@ -44,17 +46,18 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                 )
             )
             .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 🟢 Título
-            Text(
-                "Recordatorios",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF007F5F)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+        // 🟢 Título centrado
+        Text(
+            "Recordatorios",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF007F5F),
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
 
+        Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -173,19 +176,31 @@ fun RemindersScreen(viewModel: RemindersViewModel) {
                             text = "Total de recordatorios",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF007F5F),
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                            color = Color(0xFF007F5F)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "${lista.size}",
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF007F5F),
-                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                            color = Color(0xFF007F5F)
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // 🟢 Imagen decorativa al final
+                Image(
+                    painter = painterResource(id = R.drawable.calendar_rafiki),
+                    contentDescription = "Recordatorios imagen",
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .aspectRatio(1f)
+                        .align(Alignment.CenterHorizontally)
+                )
+
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }

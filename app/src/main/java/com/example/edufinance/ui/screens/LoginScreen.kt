@@ -96,6 +96,8 @@ fun LoginScreen(
             }
             Spacer(Modifier.height(12.dp))
 
+
+
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it; passwordError = null },
@@ -116,14 +118,16 @@ fun LoginScreen(
             }
             Spacer(Modifier.height(20.dp))
 
+
             // Botón dorado brillante
             Button(
                 onClick = {
-                    val validEmail = isValidEmail(email)
+               /*    val validEmail = isValidEmail(email)
                     val validPassword = isValidPassword(password)
                     if (!validEmail) emailError = "Correo inválido"
                     if (!validPassword) passwordError = "Mínimo 8 caracteres, mayúsculas, minúsculas y símbolo"
-                    if (validEmail && validPassword) onLoginSuccess()
+                    if (validEmail && validPassword) */
+                    onLoginSuccess()
                 },
                 modifier = Modifier
                     .fillMaxWidth()

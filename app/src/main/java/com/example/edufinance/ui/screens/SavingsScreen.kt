@@ -1,6 +1,7 @@
 package com.example.edufinance.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.edufinance.ui.viewmodel.DashboardViewModel
+import com.example.edufinance.R
+import androidx.compose.ui.res.painterResource
 
 @Composable
 fun SavingsScreen(viewModel: DashboardViewModel) {
@@ -182,5 +185,13 @@ fun SavingsScreen(viewModel: DashboardViewModel) {
                 fontWeight = FontWeight.Medium
             )
         }
+        Image(
+            painter = painterResource(id = R.drawable.savings),
+            contentDescription = "Ahorros",
+            modifier = Modifier
+                .fillMaxWidth(0.6f)
+                .aspectRatio(1f)
+                .align(Alignment.CenterHorizontally)
+        )
     }
 }//Actualizado (2)
